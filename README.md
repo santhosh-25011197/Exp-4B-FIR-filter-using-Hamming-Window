@@ -9,182 +9,343 @@
   PC Installed with SCILAB 
 
 # PROGRAM for LPF,HPF,BPF, BSF
-```
+LPF
+```clc;
+clear;
+close;
 
+// FIR LOW PASS FILTER USING HAMMING WINDOW
+// Symmetry condition: h(-n) = h(n)
+
+// Input
+N = evstr(input("Enter number of samples N: ", "string"));
+wc_pi = evstr(input("Enter cutoff frequency (Wc/pi): ", "string"));
+
+// Cutoff frequency
+Wc = wc_pi * %pi;
+
+// Symmetric sample index
+n = -(N-1)/2 : (N-1)/2;
+
+// Initialize
+hd = zeros(1,N);
+
+// Ideal Low Pass Filter
+for k = 1:N
+
+    if n(k) == 0 then
+        hd(k) = Wc/%pi;
+    else
+        hd(k) = sin(Wc*n(k))/(%pi*n(k));
+    end
+
+end
+
+// Hamming Window
+w = 0.54 + 0.46*cos(2*%pi*n/(N-1));
+
+// FIR coefficients
+h = hd .* w;
+
+// Display
+disp("Sample index n:");
+disp(n);
+
+disp("Ideal impulse response hd(n):");
+disp(hd);
+
+disp("Hamming Window w(n):");
+disp(w);
+
+disp("FIR LOW PASS FILTER COEFFICIENTS:");
+disp(h);
+
+// Check symmetry
+disp("Symmetry check h(-n) = h(n):");
+disp(h == h($:-1:1));
+
+// Impulse response
+subplot(2,1,1);
+plot2d3(n,h);
+xlabel("n");
+ylabel("h(n)");
+title("FIR Low Pass Filter - Hamming Window");
+
+// Frequency response
+M = 500;
+omega = linspace(0,%pi,M);
+H = zeros(1,M);
+
+for k = 1:M
+    for m = 1:N
+        H(k) = H(k) + h(m)*exp(-%i*omega(k)*n(m));
+    end
+end
+
+subplot(2,1,2);
+plot(omega,abs(H));
+xlabel("Frequency (rad/sample)");
+ylabel("Magnitude");
+title("Frequency Response");
+```
+HPF
+```
 clc;
 clear;
 close;
 
-// DESIGN OF FIR DIGITAL FILTERS USING HAMMING WINDOW
-// LPF, HPF, BPF AND BSF
+// FIR HIGH PASS FILTER USING HAMMING WINDOW
 
-// MODIFIED INPUT SPECIFICATIONS
-N = 31;
-M = (N-1)/2;
+// Input
+N = evstr(input("Enter number of samples N: ", "string"));
+wc_pi = evstr(input("Enter cutoff frequency (Wc/pi): ", "string"));
 
-fc = 0.25;
-f1 = 0.15;
-f2 = 0.45;
+// Convert cutoff frequency to radians
+Wc = wc_pi * %pi;
 
-// SYMMETRIC SAMPLE INDEX
+// Sample index
+n = 0:N-1;
+
+// Alpha
+alpha = (N-1)/2;
+
+// Initialize ideal impulse response
+hd = zeros(1,N);
+
+// Ideal High Pass Filter
+for k = 1:N
+    
+    x = n(k) - alpha;
+    
+    if x == 0 then
+        hd(k) = 1 - Wc/%pi;
+    else
+        hd(k) = (sin(%pi*x) - sin(Wc*x)) / (%pi*x);
+    end
+    
+end
+
+// Hamming Window
+w = 0.54 - 0.46*cos(2*%pi*n/(N-1));
+
+// FIR filter coefficients
+h = hd .* w;
+
+// Display results
+disp("Hamming Window:");
+disp(w);
+
+disp("FIR HIGH PASS FILTER COEFFICIENTS:");
+disp(h);
+
+// Impulse response
+subplot(2,1,1);
+plot2d3(n,h);
+xlabel("n");
+ylabel("h(n)");
+title("FIR High Pass Filter - Hamming Window");
+
+// Frequency response
+M = 500;
+omega = linspace(0,%pi,M);
+H = zeros(1,M);
+
+for k = 1:M
+    for m = 1:N
+        H(k) = H(k) + h(m)*exp(-%i*omega(k)*n(m));
+    end
+end
+
+// Magnitude response
+subplot(2,1,2);
+plot(omega,abs(H));
+xlabel("Frequency (rad/sample)");
+ylabel("Magnitude");
+title("FIR High Pass Filter using Hamming Window");
+```
+BPF
+```
+clc;
+clear;
+close;
+
+// FIR BAND PASS FILTER USING HAMMING WINDOW
+// Symmetry condition: h(-n) = h(n)
+
+// Input
+N = evstr(input("Enter number of samples N: ", "string"));
+
+wc1_pi = evstr(input("Enter lower cutoff frequency (Wc1/pi): ", "string"));
+
+wc2_pi = evstr(input("Enter upper cutoff frequency (Wc2/pi): ", "string"));
+
+// Cutoff frequencies
+Wc1 = wc1_pi * %pi;
+Wc2 = wc2_pi * %pi;
+
+// Symmetric sample index
 n = -(N-1)/2 : (N-1)/2;
 
-// HAMMING WINDOW
+// Initialize
+hd = zeros(1,N);
+
+// Ideal Band Pass Filter
+for k = 1:N
+
+    if n(k) == 0 then
+        hd(k) = (Wc2-Wc1)/%pi;
+    else
+        hd(k) = (sin(Wc2*n(k))-sin(Wc1*n(k))) / ...
+                (%pi*n(k));
+    end
+
+end
+
+// Hamming Window
 w = 0.54 + 0.46*cos(2*%pi*n/(N-1));
 
-// LPF DESIGN
-hdLP = zeros(1,N);
+// FIR coefficients
+h = hd .* w;
 
-for k = 1:N
-    if n(k) == 0 then
-        hdLP(k) = fc;
-    else
-        hdLP(k) = sin(%pi*fc*n(k))/(%pi*n(k));
+// Display
+disp("Sample index n:");
+disp(n);
+
+disp("Ideal impulse response hd(n):");
+disp(hd);
+
+disp("Hamming Window w(n):");
+disp(w);
+
+disp("FIR BAND PASS FILTER COEFFICIENTS:");
+disp(h);
+
+// Symmetry check
+disp("Symmetry check h(-n) = h(n):");
+disp(h == h($:-1:1));
+
+// Impulse response
+subplot(2,1,1);
+plot2d3(n,h);
+xlabel("n");
+ylabel("h(n)");
+title("FIR Band Pass Filter - Hamming Window");
+
+// Frequency response
+M = 500;
+omega = linspace(0,%pi,M);
+H = zeros(1,M);
+
+for k = 1:M
+    for m = 1:N
+        H(k) = H(k) + h(m)*exp(-%i*omega(k)*n(m));
     end
 end
 
-hLP = hdLP .* w;
-
-// HPF DESIGN
-hdHP = zeros(1,N);
-
-for k = 1:N
-    if n(k) == 0 then
-        hdHP(k) = 1-fc;
-    else
-        hdHP(k) = -sin(%pi*fc*n(k))/(%pi*n(k));
-    end
-end
-
-hHP = hdHP .* w;
-
-// BPF DESIGN
-hdBP = zeros(1,N);
-
-for k = 1:N
-    if n(k) == 0 then
-        hdBP(k) = f2-f1;
-    else
-        hdBP(k) = (sin(%pi*f2*n(k))- ...
-                   sin(%pi*f1*n(k)))/(%pi*n(k));
-    end
-end
-
-hBP = hdBP .* w;
-
-// BSF DESIGN
-hdBS = zeros(1,N);
-
-for k = 1:N
-    if n(k) == 0 then
-        hdBS(k) = 1-f2+f1;
-    else
-        hdBS(k) = (sin(%pi*f1*n(k))- ...
-                   sin(%pi*f2*n(k)))/(%pi*n(k));
-    end
-end
-
-hBS = hdBS .* w;
-
-// DISPLAY FILTER COEFFICIENTS
-disp("LPF Coefficients:");
-disp(hLP);
-
-disp("HPF Coefficients:");
-disp(hHP);
-
-disp("BPF Coefficients:");
-disp(hBP);
-
-disp("BSF Coefficients:");
-disp(hBS);
-
-// SYMMETRY CHECK
-disp("LPF Symmetry:");
-disp(max(abs(hLP-hLP($:-1:1))) < 0.000001);
-
-disp("HPF Symmetry:");
-disp(max(abs(hHP-hHP($:-1:1))) < 0.000001);
-
-disp("BPF Symmetry:");
-disp(max(abs(hBP-hBP($:-1:1))) < 0.000001);
-
-disp("BSF Symmetry:");
-disp(max(abs(hBS-hBS($:-1:1))) < 0.000001);
-
-// IMPULSE RESPONSE
-scf(1);
-clf();
-
-subplot(2,2,1);
-plot2d3(n,hLP);
-xtitle("LPF Impulse Response","n","hLP(n)");
-xgrid();
-
-subplot(2,2,2);
-plot2d3(n,hHP);
-xtitle("HPF Impulse Response","n","hHP(n)");
-xgrid();
-
-subplot(2,2,3);
-plot2d3(n,hBP);
-xtitle("BPF Impulse Response","n","hBP(n)");
-xgrid();
-
-subplot(2,2,4);
-plot2d3(n,hBS);
-xtitle("BSF Impulse Response","n","hBS(n)");
-xgrid();
-
-// FREQUENCY RESPONSE
-L = 2048;
-
-HLP = fft(hLP,L);
-HHP = fft(hHP,L);
-HBP = fft(hBP,L);
-HBS = fft(hBS,L);
-
-// NORMALIZED FREQUENCY
-f = (0:L/2)/L;
-
-// MAGNITUDE RESPONSE
-magLP = abs(HLP(1:L/2+1));
-magHP = abs(HHP(1:L/2+1));
-magBP = abs(HBP(1:L/2+1));
-magBS = abs(HBS(1:L/2+1));
-
-// FREQUENCY RESPONSE PLOTS
-scf(2);
-clf();
-
-subplot(2,2,1);
-plot(f,magLP);
-xtitle("LPF Frequency Response","Frequency / pi","Magnitude");
-xgrid();
-
-subplot(2,2,2);
-plot(f,magHP);
-xtitle("HPF Frequency Response","Frequency / pi","Magnitude");
-xgrid();
-
-subplot(2,2,3);
-plot(f,magBP);
-xtitle("BPF Frequency Response","Frequency / pi","Magnitude");
-xgrid();
-
-subplot(2,2,4);
-plot(f,magBS);
-xtitle("BSF Frequency Response","Frequency / pi","Magnitude");
-xgrid();
-
-disp("All FIR Filters using Hamming Window designed successfully.");
+subplot(2,1,2);
+plot(omega,abs(H));
+xlabel("Frequency (rad/sample)");
+ylabel("Magnitude");
+title("FIR Band Pass Filter - Frequency Response");
 ```
-# OUTPUT for LPF,HPF,BPF, BSF
+BSP
+```
+clc;
+clear;
+close;
 
-<img width="742" height="570" alt="image" src="https://github.com/user-attachments/assets/832110d2-5008-4f61-ae87-bab982a6d671" />
+// FIR BAND STOP FILTER USING HAMMING WINDOW
+// Symmetry condition: h(-n) = h(n)
+
+// Input
+N = evstr(input("Enter number of samples N: ", "string"));
+
+wc1_pi = evstr(input("Enter lower cutoff frequency (Wc1/pi): ", "string"));
+
+wc2_pi = evstr(input("Enter upper cutoff frequency (Wc2/pi): ", "string"));
+
+// Convert cutoff frequencies
+Wc1 = wc1_pi * %pi;
+Wc2 = wc2_pi * %pi;
+
+// Symmetric sample index
+n = -(N-1)/2 : (N-1)/2;
+
+// Initialize
+hd = zeros(1,N);
+
+// Ideal Band Stop Filter
+for k = 1:N
+
+    if n(k) == 0 then
+        hd(k) = 1 - (Wc2-Wc1)/%pi;
+    else
+        hd(k) = (sin(Wc1*n(k))-sin(Wc2*n(k))) / ...
+                (%pi*n(k));
+    end
+
+end
+
+// Hamming Window
+w = 0.54 + 0.46*cos(2*%pi*n/(N-1));
+
+// FIR coefficients
+h = hd .* w;
+
+// Display
+disp("Sample index n:");
+disp(n);
+
+disp("Ideal impulse response hd(n):");
+disp(hd);
+
+disp("Hamming Window w(n):");
+disp(w);
+
+disp("FIR BAND STOP FILTER COEFFICIENTS:");
+disp(h);
+
+// Symmetry check
+disp("Symmetry check h(-n) = h(n):");
+disp(h == h($:-1:1));
+
+// Impulse response
+subplot(2,1,1);
+plot2d3(n,h);
+xlabel("n");
+ylabel("h(n)");
+title("FIR Band Stop Filter - Hamming Window");
+
+// Frequency response
+M = 500;
+omega = linspace(0,%pi,M);
+H = zeros(1,M);
+
+for k = 1:M
+    for m = 1:N
+        H(k) = H(k) + h(m)*exp(-%i*omega(k)*n(m));
+    end
+end
+
+subplot(2,1,2);
+plot(omega,abs(H));
+xlabel("Frequency (rad/sample)");
+ylabel("Magnitude");
+title("FIR Band Stop Filter - Frequency Response");
+```
+
+# OUTPUT for LPF,HPF,BPF, BSF
+LPS
+<img width="1600" height="950" alt="image" src="https://github.com/user-attachments/assets/88601ff0-2f90-4a2e-b109-ee2a3bd52363" />
+HPS
+<img width="1600" height="950" alt="image" src="https://github.com/user-attachments/assets/1509ef1e-dd93-4c63-98f7-ffa63424545f" />
+BPS
+<img width="1600" height="950" alt="image" src="https://github.com/user-attachments/assets/87ba96f3-85fe-404b-a57c-e33ed86c7955" />
+BSF
+<img width="1600" height="950" alt="image" src="https://github.com/user-attachments/assets/c9386045-e2ab-4845-8e89-cd9da1701920" />
 
 
 # RESULT
+Thus,the FIR digital filter using hamming window is successfully verified
 
-Thus, The program was run successfully for the Hamming window
 
